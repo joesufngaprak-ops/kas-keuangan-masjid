@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PEMBUKUAN KAS DKM MASJID HIDAYATTUSHIBYAN</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f0fdf4;padding:12px}
+.top{background:linear-gradient(135deg,#14532d,#16a34a);color:white;padding:16px;border-radius:16px;text-align:center}
+.top h1{margin:0;font-size:18px;line-height:1.3}
+.top p{margin:5px 0 0;font-size:12px;opacity:.9}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.card{background:white;border-radius:12px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.card small{color:#64748b;font-weight:bold;font-size:11px}
+.card b{display:block;font-size:17px;margin-top:3px}
+.card.full{grid-column:1/3;text-align:center;background:#14532d;color:white}
+.card.full b{font-size:26px;color:#facc15}
+.box{background:white;border-radius:14px;padding:12px;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+h3{margin:0 0 10px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid #999;padding:7px;text-align:center;font-weight:bold}
+th{background:#a8d0f0}
+td:first-child{text-align:left}
+input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin:5px 0;font-weight:bold}
+input[type=number]{text-align:right}
+input.nama-rt{text-align:left;background:#fffbe6}
+input.nama-rt::placeholder{color:#94a3b8;font-weight:normal}
+button{padding:10px;border:0;border-radius:10px;font-weight:bold;cursor:pointer;width:100%;margin-top:8px}
+.btn-green{background:#16a34a;color:white}.btn-dark{background:#1e293b;color:white}.btn-blue{background:#2563eb;color:white}.btn-orange{background:#ea580c;color:white}.btn-wa{background:#25D366;color:#fff;font-size:15px;padding:13px}
+.btn-hapus{background:#dc2626;color:white;padding:6px 10px;width:auto;margin:0;font-size:12px}
+.btn-wa-kecil{background:#25D366;color:white;padding:6px 10px;width:auto;margin:0;font-size:12px}
+.flex{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:130px;border-bottom:2px solid #333}
+.col{flex:1;text-align:center}
+.col span{font-size:10px;font-weight:bold;display:block}
+.bg-krem{background:#fff2cc}.bg-biru{background:#a8d0f0}.bg-abu{background:#e2e8f0}
+.ttd{display:flex;justify-content:space-between;text-align:center;margin-top:28px;font-size:12px}
+.ttd div{flex:1}
+@media print{.no-print{display:none} body{background:white;padding:0}}
+</style>
+</head>
+<body>
+
+<div class="top">
+<h1>🕌 PEMBUKUAN UANG KAS<br>DKM MASJID HIDAYATTUSHIBYAN</h1>
+<p>Kampung Tegal Limus • Desa Sukarama</p>
+</div>
+
+<div class="cards">
+<div class="card full"><small>SALDO AKHIR SAAT INI</small><b id="saldoBesar">Rp 0</b><small id="saldoKet"></small></div>
+<div class="card"><small>💰 MASUK BULAN INI</small><b style="color:#16a34a" id="masukBulan">Rp 0</b></div>
+<div class="card"><small>💸 KELUAR BULAN INI</small><b style="color:#dc2626" id="keluarBulan">Rp 0</b></div>
+</div>
+
+<div class="box">
+<h3>📊 Grafik Uang Masuk Tiap Bulan</h3>
+<div class="chart" id="chart"></div>
+</div>
+
+<div class="box no-print">
+<div style="display:flex;gap:8px;align-items:center">
+<button class="btn-blue" onclick="gantiBulan(-1)" style="width:auto">◀</button>
+<select id="pilihBulan" onchange="loadBulan()" style="flex:1"></select>
+<button class="btn-blue" onclick="gantiBulan(1)" style="width:auto">▶</button>
+</div>
+<div class="flex">
+<button class="btn-green" onclick="buatBulanBaru()">+ Bulan Baru</button>
+<button class="btn-dark" onclick="window.print()">🖨️ Cetak</button>
+</div>
+<button class="btn-wa" onclick="kirimWA()">📤 Kirim Laporan Bulan Ieu ka WhatsApp</button>
+</div>
+
+<div class="box">
+<h3 id="judulDetail">DETAIL OKTOBER 2026</h3>
+<p style="font-size:11px;color:#64748b;margin:-5px 0 8px">💡 Nama RT / keterangan bisa diketik langsung di kolom kiri</p>
+<table>
+<thead><tr><th>TANGGAL</th><th id="th0"></th><th id="th1"></th><th id="th2"></th><th id="th3"></th><th id="th4"></th></tr></thead>
+<tbody><tr class="bg-krem"><td>SALDO AWAL</td><td id="s0"></td><td id="s1"></td><td id="s2"></td><td id="s3"></td><td id="s4"></td></tr></tbody>
+<tbody id="bodyRT"></tbody>
+<tbody><tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr></tbody>
+<tfoot>
+<tr class="bg-biru"><td>HASIL MINGGUAN</td><td id="h0"></td><td id="h1"></td><td id="h2"></td><td id="h3"></td><td id="h4"></td></tr>
+<tr class="bg-krem"><td>SALDO AKHIR</td><td id="j0"></td><td id="j1"></td><td id="j2"></td><td id="j3"></td><td id="j4"></td></tr>
+</tfoot>
+</table>
+<div class="no-print" style="text-align:center;margin-top:8px"><button class="btn-orange" onclick="tambahRT()" style="width:auto">+ Tambah Baris Baru (Kosong)</button></div>
+</div>
+
+<div class="box">
+<table style="width:80%;margin:auto">
+<thead><tr><th colspan="2" style="background:#a8d0f0">PENGELUARAN</th></tr><tr><th class="bg-abu">NAMA BARANG</th><th class="bg-abu">HARGA</th></tr></thead>
+<tbody id="bodyPengeluaran"></tbody>
+<tfoot><tr class="bg-krem"><td>JUMLAH PENGELUARAN</td><td id="totalPengeluaran"></td></tr></tfoot>
+</table>
+<div class="no-print" style="text-align:center"><button class="btn-green" onclick="tambahPengeluaran()" style="width:auto;margin-top:8px">+ Tambah Pengeluaran</button></div>
+</div>
+
+<div class="box">
+<table style="width:80%;margin:auto">
+<tr class="bg-krem"><td id="l1"></td><td id="v1"></td></tr>
+<tr><td id="l2"></td><td id="v2"></td></tr>
+<tr><td>PENGELUARAN</td><td id="v4"></td></tr>
+<tr class="bg-krem"><td id="l5"></td><td id="v5"></td></tr>
+</table>
+</div>
+
+<div class="box">
+<h3>📥 Rekap Uang Masuk Setiap Bulan</h3>
+<p style="font-size:11px;color:#64748b;margin:-5px 0 8px" class="no-print">💡 Pencet tombol WA kanggo ngirim laporan bulan eta, tombol 🗑️ kanggo ngahapus.</p>
+<table><thead><tr><th>BULAN</th><th>SALDO AWAL</th><th>UANG MASUK</th><th>PENGELUARAN</th><th>SALDO AKHIR</th><th class="no-print">AKSI</th></tr></thead><tbody id="tabelMasuk"></tbody></table>
+</div>
+
+<div class="box">
+<h3>✍️ Tanda Tangan</h3>
+<div class="ttd"><div>Ketua DKM<br><br><br><br><b>________________</b></div><div>Bendahara<br><br><br><br><b>________________</b></div><div>Sekretaris<br><br><br><br><b>________________</b></div></div>
+<p style="text-align:center;font-size:11px;color:#64748b">Tegal Limus, <span id="tglCetak"></span></p>
+</div>
+
+<script>
+const KEY='kasDKM_HIDAYATU_SHIBYAN_V4';
+const DATA_AWAL={
+'2026-01':{saldoAwal:9537000,rt:[{nama:'RT 03',nilai:[79000,0,0,0,67000]},{nama:'RT 04',nilai:[41000,0,0,0,85000]},{nama:'RT 05',nilai:[123000,0,0,0,0]},{nama:'RT 06',nilai:[0,0,0,140000,0]},{nama:'BERAS',nilai:[0,0,0,0,0]}],pengeluaran:[{nama:'KELUARGA KANG IING',harga:500000},{nama:'ACARA RAJABAN',harga:1298000}]},
+'2026-02':{saldoAwal:8274000,rt:[{nama:'RT 03',nilai:[64500,83000,0,0,0]},{nama:'RT 04',nilai:[216500,50500,0,60000,0]},{nama:'RT 05',nilai:[0,103000,0,96500,0]},{nama:'RT 06',nilai:[0,160000,0,0,0]},{nama:'HIBAH DARI PEMDA',nilai:[0,0,3000000,0,0]}],pengeluaran:[]},
+'2026-03':{saldoAwal:12108000,rt:[{nama:'RT 03',nilai:[0,191000,0,92000,0]},{nama:'RT 04',nilai:[0,69500,0,273000,0]},{nama:'RT 05',nilai:[0,119000,0,0,0]},{nama:'RT 06',nilai:[0,107500,0,94000,0]}],pengeluaran:[{nama:'THR 7 ORANG',harga:350000}]},
+'2026-04':{saldoAwal:12704000,rt:[{nama:'RT 03',nilai:[62500,0,100500,107000,0]},{nama:'RT 04',nilai:[44000,63000,48500,203500,0]},{nama:'RT 05',nilai:[121500,119000,139500,57000,0]},{nama:'RT 06',nilai:[84000,50000,52500,103500,0]},{nama:'LADANG BEANG BEAS (6 LITER)',nilai:[0,0,0,170000,0]}],pengeluaran:[{nama:'BELI KABEL ALAT KEMATIAN',harga:75000},{nama:'ALMARHUM THE DEDEN',harga:500000}]},
+'2026-05':{saldoAwal:13655000,rt:[{nama:'RT 03',nilai:[0,100000,0,120000,0]},{nama:'RT 04',nilai:[0,178000,0,202000,96500]},{nama:'RT 05',nilai:[58000,74000,54000,67000,62500]},{nama:'RT 06',nilai:[62500,66500,72500,0,0]},{nama:'LADANG BEAS',nilai:[0,0,0,0,200000]},{nama:'BEAS',nilai:[0,0,0,0,0]}],pengeluaran:[{nama:'TERPAL',harga:319000},{nama:'KELUARGA ALM MA ERAH',harga:500000},{nama:'BELI PAPAN 15 LEMBAR',harga:300000},{nama:'NU DAMEUL RAK KAMAR',harga:200000}]},
+'2026-06':{saldoAwal:13749000,rt:[{nama:'RT 03',nilai:[83500,0,90000,0,0]},{nama:'RT 04',nilai:[64500,0,128500,75500,0]},{nama:'RT 05',nilai:[51500,40500,69500,0,0]},{nama:'RT 06',nilai:[284500,38000,72000,0,0]},{nama:'LADANG BEAS',nilai:[0,0,0,0,58000]}],pengeluaran:[{nama:'KAPAS 1 LUSIN',harga:187000},{nama:'MINYAK MATA DUYUNG 6 BIJI',harga:47000},{nama:'KELUARGA MERTUA KANG EMUS',harga:500000},{nama:'KELUARGA ALM BI ONOY',harga:500000}]},
+'2026-07':{saldoAwal:13571000,rt:[{nama:'RT 03',nilai:[79000,89500,0,0,102500]},{nama:'RT 04',nilai:[274000,80000,102000,67500,79000]},{nama:'RT 05',nilai:[118500,77500,0,135500,0]},{nama:'RT 06',nilai:[119000,0,0,213500,0]},{nama:'LADANG BEAS',nilai:[0,0,0,0,0]}],pengeluaran:[{nama:'KELUARGA ALMARHUM MA PIYAH',harga:500000}]},
+'2026-08':{saldoAwal:14608500,rt:[{nama:'RT 03',nilai:[0,0,0,0,0]},{nama:'RT 04',nilai:[0,0,0,0,0]},{nama:'RT 05',nilai:[0,0,0,0,0]},{nama:'RT 06',nilai:[0,0,0,0,0]},{nama:'LADANG BEAS',nilai:[0,0,0,0,0]}],pengeluaran:[{nama:'BELI JAM',harga:2360000},{nama:'KELUARGA PAK NAUB',harga:500000},{nama:'BELI LAMPU BOHLAM 2 BIJI',harga:200000}]},
+'2026-09':{saldoAwal:11548500,rt:[{nama:'RT 03',nilai:[0,0,44000,0,0]},{nama:'RT 04',nilai:[0,0,85500,76000,0]},{nama:'RT 05',nilai:[0,0,0,132000,0]},{nama:'RT 06',nilai:[0,0,35500,0,0]},{nama:'LADANG BEAS',nilai:[0,0,0,0,0]}],pengeluaran:[{nama:'ACARA MULUDAN',harga:1544000},{nama:'KELUARGA KANG UUP',harga:500000}]},
+'2026-10':{saldoAwal:9877500,rt:[{nama:'RT 03',nilai:[0,107000,73000,0,0]},{nama:'RT 04',nilai:[90000,97000,107500,100000,113000]},{nama:'RT 05',nilai:[0,105500,0,0,163000]},{nama:'RT 06',nilai:[0,0,292000,0,0]},{nama:'LADANG BEAS',nilai:[0,0,0,0,157000]}],pengeluaran:[]}
+};
+let allData={}; try{allData=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){allData={}}
+Object.keys(DATA_AWAL).forEach(k=>{if(!allData[k]) allData[k]=JSON.parse(JSON.stringify(DATA_AWAL[k]))});
+Object.keys(allData).forEach(k=>{ allData[k].rt.forEach(r=>{ if(r.nama==='TRT 05') r.nama='RT 05'; }); });
+let bulanAktif='2026-10';
+function rp(n){if(!n) return 'Rp -'; return 'Rp '+Number(n||0).toLocaleString('id-ID')}
+function rpWA(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')}
+function getJumat(k){let [y,m]=k.split('-').map(Number);let a=[];let d=new Date(y,m-1,1);while(d.getMonth()===m-1){if(d.getDay()===5)a.push(new Date(d));d.setDate(d.getDate()+1);}return a}
+function namaBulan(k){let [y,m]=k.split('-');return new Date(y,Number(m)-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'}).toUpperCase()}
+function prevBulan(k){let [y,m]=k.split('-').map(Number);let d=new Date(y,m-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function nextBulan(k){let [y,m]=k.split('-').map(Number);let d=new Date(y,m,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function hitung(k){let d=allData[k];let masuk=0;d.rt.forEach(r=>r.nilai.forEach(v=>masuk+=Number(v||0)));let keluar=0;d.pengeluaran.forEach(p=>keluar+=Number(p.harga||0));return {masuk,keluar,akhir:d.saldoAwal+masuk-keluar}}
+function simpan(){try{localStorage.setItem(KEY,JSON.stringify(allData))}catch(e){}}
+function updateDropdown(){let keys=Object.keys(allData).sort();document.getElementById('pilihBulan').innerHTML=keys.map(k=>`<option value="${k}" ${k===bulanAktif?'selected':''}>${namaBulan(k)}</option>`).join('')}
+function loadBulan(){
+ bulanAktif=document.getElementById('pilihBulan').value;
+ let data=allData[bulanAktif]; let jumat=getJumat(bulanAktif);
+ document.getElementById('judulDetail').innerText='DETAIL '+namaBulan(bulanAktif);
+ for(let i=0;i<5;i++) document.getElementById('th'+i).innerText=jumat[i]?jumat[i].toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'}):'-';
+ let html=''; data.rt.forEach((r,idx)=>{html+=`<tr><td><input class="nama-rt" value="${r.nama}" placeholder="Ketik keterangan..." oninput="ubahNamaRT(${idx},this.value)"></td>`; for(let c=0;c<5;c++){html+=`<td><input type="number" value="${jumat[c]?r.nilai[c]||0:0}" ${!jumat[c]?'disabled':''} oninput="ubahNilai(${idx},${c},this.value)"></td>`} html+=`</tr>`});
+ document.getElementById('bodyRT').innerHTML=html;
+ let hp=''; data.pengeluaran.forEach((p,idx)=>{hp+=`<tr><td><input style="text-align:left" value="${p.nama}" placeholder="Ketik nama barang..." oninput="ubahPengNama(${idx},this.value)"></td><td><input type="number" value="${p.harga}" oninput="ubahPengHarga(${idx},this.value)"></td></tr>`});
+ if(hp==='') hp=`<tr><td>-</td><td>Rp -</td></tr>`;
+ document.getElementById('bodyPengeluaran').innerHTML=hp;
+ hitungTampilan(); simpan();
+}
+function hitungTampilan(){
+ let data=allData[bulanAktif]; let saldoJalan=data.saldoAwal; let totalMasuk=0;
+ for(let c=0;c<5;c++){let hasil=0; data.rt.forEach(r=>hasil+=Number(r.nilai[c]||0)); totalMasuk+=hasil; document.getElementById('s'+c).innerText=rp(saldoJalan); document.getElementById('h'+c).innerText=hasil?rp(hasil):'Rp -'; document.getElementById('j'+c).innerText=rp(saldoJalan+hasil); saldoJalan+=hasil;}
+ let totalKeluar=0; data.pengeluaran.forEach(p=>totalKeluar+=Number(p.harga||0));
+ document.getElementById('totalPengeluaran').innerText=totalKeluar?rp(totalKeluar):'Rp -';
+ let prev=prevBulan(bulanAktif);
+ document.getElementById('l1').innerText='SALDO AKHIR BULAN '+(allData[prev]?namaBulan(prev):'DESEMBER'); document.getElementById('v1').innerText=rp(data.saldoAwal);
+ document.getElementById('l2').innerText='UANG MASUK BULAN '+namaBulan(bulanAktif); document.getElementById('v2').innerText=rp(totalMasuk);
+ document.getElementById('v4').innerText=totalKeluar?rp(totalKeluar):'Rp -';
+ document.getElementById('l5').innerText='SALDO AKHIR BULAN '+namaBulan(bulanAktif); document.getElementById('v5').innerText=rp(data.saldoAwal+totalMasuk-totalKeluar);
+ let keys=Object.keys(allData).sort(); let akhirTerakhir=hitung(keys[keys.length-1]).akhir;
+ document.getElementById('saldoBesar').innerText=rp(akhirTerakhir);
+ document.getElementById('saldoKet').innerText='Periode '+namaBulan(keys[keys.length-1]);
+ document.getElementById('masukBulan').innerText=rp(totalMasuk);
+ document.getElementById('keluarBulan').innerText=totalKeluar?rp(totalKeluar):'Rp -';
+ let max=Math.max(...keys.map(k=>hitung(k).masuk),100000);
+ document.getElementById('chart').innerHTML=keys.map(k=>{let h=hitung(k); let tinggi=Math.round(h.masuk/max*110); return `<div class="col"><div style="height:${tinggi}px;background:${h.masuk==0?'#e2e8f0':'#16a34a'};width:26px;margin:auto;border-radius:8px 8px 0 0"></div><span>${namaBulan(k).slice(0,3)}<br>${(h.masuk/1000).toFixed(0)}rb</span></div>`}).join('');
+ document.getElementById('tabelMasuk').innerHTML=keys.map(k=>{let h=hitung(k); return `<tr><td>${namaBulan(k)}</td><td>${rp(allData[k].saldoAwal)}</td><td>${rp(h.masuk)}</td><td>${h.keluar?rp(h.keluar):'Rp -'}</td><td>${rp(h.akhir)}</td><td class="no-print"><button class="btn-wa-kecil" onclick="kirimWA('${k}')">📤 WA</button> <button class="btn-hapus" onclick="hapusBulan('${k}')">🗑️</button></td></tr>`}).join('');
+ document.getElementById('tglCetak').innerText=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+}
+function ubahNamaRT(r,v){allData[bulanAktif].rt[r].nama=v; simpan(); hitungTampilan();}
+function ubahNilai(r,c,v){allData[bulanAktif].rt[r].nilai[c]=Number(v||0); simpan(); hitungTampilan();}
+function ubahPengNama(i,v){allData[bulanAktif].pengeluaran[i].nama=v; simpan(); hitungTampilan();}
+function ubahPengHarga(i,v){allData[bulanAktif].pengeluaran[i].harga=Number(v||0); simpan(); hitungTampilan();}
+function tambahRT(){let j=getJumat(bulanAktif); allData[bulanAktif].rt.push({nama:'',nilai:j.map(()=>0)}); simpan(); loadBulan(); setTimeout(()=>{let inputs=document.querySelectorAll('.nama-rt'); if(inputs.length) inputs[inputs.length-1].focus();},100);}
+function tambahPengeluaran(){allData[bulanAktif].pengeluaran.push({nama:'',harga:0}); simpan(); loadBulan();}
+function gantiBulan(d){let t=d===-1?prevBulan(bulanAktif):nextBulan(bulanAktif); if(!allData[t]){let j=getJumat(t); let rtPrev=allData[bulanAktif].rt.map(r=>({nama:r.nama,nilai:j.map(()=>0)})); allData[t]={saldoAwal:hitung(bulanAktif).akhir,rt:rtPrev,pengeluaran:[]};} bulanAktif=t; updateDropdown(); loadBulan();}
+function buatBulanBaru(){let n=nextBulan(bulanAktif); if(!allData[n]){let j=getJumat(n); let rtPrev=allData[bulanAktif].rt.map(r=>({nama:r.nama,nilai:j.map(()=>0)})); allData[n]={saldoAwal:hitung(bulanAktif).akhir,rt:rtPrev,pengeluaran:[]};} bulanAktif=n; updateDropdown(); loadBulan(); alert('Bulan '+namaBulan(n)+' dibuat! Saldo awal '+rp(allData[n].saldoAwal));}
+function hapusBulan(k){
+  let keys=Object.keys(allData).sort();
+  if(keys.length<=1){ alert('Tidak bisa hapus, tinggal 1 bulan!'); return; }
+  if(!confirm('Hapus bulan '+namaBulan(k)+' ?\nData bulan ieu bakal ilang permanen!')) return;
+  delete allData[k];
+  if(bulanAktif===k){ let sisa=Object.keys(allData).sort(); bulanAktif=sisa[sisa.length-1]; }
+  simpan(); updateDropdown(); loadBulan();
+}
+// KIRIM LAPORAN KE WHATSAPP - PER BULAN
+function kirimWA(k){
+  let bulan = k || bulanAktif;
+  let data = allData[bulan];
+  let h = hitung(bulan);
+  let jumat = getJumat(bulan);
+  let tglLaporan = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  let teks = `*🕌 LAPORAN KAS DKM MASJID HIDAYATTUSHIBYAN*\n`;
+  teks += `Kp. Tegal Limus • Desa Sukarama\n`;
+  teks += `*${namaBulan(bulan)}*\n`;
+  teks += `Tanggal Laporan: ${tglLaporan}\n`;
+  teks += `--------------------------------\n\n`;
+  // Detail per tanggal Jumat + per RT
+  teks += `*DETAIL PER JUMAT:*\n`;
+  jumat.forEach((tgl, idx)=>{
+    let tglStr = tgl.toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'});
+    teks += `\n📅 *${tglStr}*\n`;
+    data.rt.forEach(r=>{
+      let v = Number(r.nilai[idx]||0);
+      if(v>0) teks += `${r.nama}: ${rpWA(v)}\n`;
+    });
+    let hasil = 0; data.rt.forEach(r=> hasil+=Number(r.nilai[idx]||0));
+    teks += `Hasil Mingguan: ${rpWA(hasil)}\n`;
+  });
+  teks += `\n--------------------------------\n`;
+  teks += `*REKAP PER RT / KETERANGAN:*\n`;
+  data.rt.forEach(r=>{
+    let totalRT = r.nilai.reduce((a,b)=>a+Number(b||0),0);
+    teks += `${r.nama}: ${rpWA(totalRT)}\n`;
+  });
+  teks += `\n--------------------------------\n`;
+  teks += `*PENGELUARAN:*\n`;
+  if(data.pengeluaran.length===0){
+    teks += `Tidak ada pengeluaran\n`;
+  } else {
+    data.pengeluaran.forEach(p=>{
+      teks += `${p.nama}: ${rpWA(p.harga)}\n`;
+    });
+  }
+  teks += `Total Pengeluaran: ${rpWA(h.keluar)}\n`;
+  teks += `\n--------------------------------\n`;
+  teks += `*RINGKASAN:*\n`;
+  teks += `Saldo Awal: ${rpWA(data.saldoAwal)}\n`;
+  teks += `Uang Masuk: ${rpWA(h.masuk)}\n`;
+  teks += `Pengeluaran: ${rpWA(h.keluar)}\n`;
+  teks += `*Saldo Akhir: ${rpWA(h.akhir)}*\n`;
+  teks += `\nHatur Nuhun 🙏\nBendahara DKM Hidayatu Shibyan`;
+  window.open('https://wa.me/?text='+encodeURIComponent(teks),'_blank');
+}
+updateDropdown(); loadBulan();
+</script>
+</body>
+</html>
